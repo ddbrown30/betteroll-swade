@@ -518,6 +518,7 @@ export const SYSTEM_GLOBAL_ACTION = [
     section: "character",
     group: "BRSW.Edges",
     rof: "2",
+    resourcesUsed: "2",
   },
   {
     id: "Rapid Shot",
