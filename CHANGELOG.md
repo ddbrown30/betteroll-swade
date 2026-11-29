@@ -1,5 +1,8 @@
 # Changelog
 
+# Version 5.34.1
+* Double Shot now correctly uses only 2 shots
+
 # Version 5.34.0
 * Fixed dice eval parsing
 * Added support for the Ammo Counter edge
