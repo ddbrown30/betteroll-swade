@@ -553,5 +553,6 @@
     "BRSW.NotEnoughAmmo": "Sin munición suficiente",
     "BRSW.Settings.AmmoManagementGroup": "Gestión de Munición",
     "BRSW.Settings.RequireAmmo.Hint": "Si está habilitada, no será posible rodar si el arma no tiene suficiente munición restante",
-    "BRSW.Settings.RequireAmmo.Name": "Requiere munición para Tirar"
+    "BRSW.Settings.RequireAmmo.Name": "Requiere munición para Tirar",
+    "BRSW.EdgeName.AmmoCounter": "Conteo de munición"
 }
