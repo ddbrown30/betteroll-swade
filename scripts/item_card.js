@@ -17,7 +17,7 @@ import {
     has_joker,
     process_common_actions,
     process_minimum_str_modifiers,
-    roll_dice,
+    rollDice,
     roll_trait,
     spendBenny,
     update_message,
@@ -1245,7 +1245,7 @@ async function roll_dmg_target(
         }
     }
 
-    await roll_dice(message, damageRoll.brswroll, roll);
+    await rollDice(message, damageRoll.brswroll, roll);
 
     currentDamageRoll.damageResult = calculate_damage_results(
         currentDamageRoll.brswroll.rolls,
@@ -1626,7 +1626,7 @@ async function add_damage_dice(brCard, index) {
             die.options.colorset = damage_theme;
         });
     }
-    await roll_dice(brCard.message, render_data.damage_rolls[index].brswroll, roll);
+    await rollDice(brCard.message, render_data.damage_rolls[index].brswroll, roll);
     // noinspection JSIgnoredPromiseFromCall
     await update_message(brCard, render_data);
 }

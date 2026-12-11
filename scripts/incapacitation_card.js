@@ -3,7 +3,9 @@
 import { BrCommonCard } from "./BrCommonCard.js";
 import { BRSW2_CONST } from "./brsw2-const.js";
 import {
+    BRSWRoll,
     create_common_card,
+    rollDice,
     roll_trait,
     spendBenny,
     withButtonSpinner,
@@ -168,33 +170,24 @@ export async function createInjuryCard(token_id, reason) {
     let { actor } = token;
     let user = get_owner(actor);
     // First roll
-    let first_roll = new Roll("2d6");
-    await first_roll.evaluate();
-    if (!game.dice3d) {
-        game.audio.play(CONFIG.sounds.dice, { context: game.audio.interface });
-    }
-    if (game.dice3d) {
-        // noinspection ES6MissingAwait
-        await game.dice3d.showForRoll(first_roll, game.user, true);
-    }
-    const first_result = read_table(BRSW2_CONST.INJURY_BASE, parseInt(first_roll.result));
-    let second_result = "";
+    let firstRoll = new Roll("2d6");
+    await firstRoll.evaluate();
+    await rollDice(null, new BRSWRoll(), firstRoll);
+    const firstResult = read_table(BRSW2_CONST.INJURY_BASE, parseInt(firstRoll.result));
+    let secondResult = "";
     // Check for another roll
-    let second_roll = new Roll("1d6");
+    let secondRoll = new Roll("1d6");
     for (let table in BRSW2_CONST.SECOND_INJURY_TABLES) {
-        if (BRSW2_CONST.SECOND_INJURY_TABLES.hasOwnProperty(table) && first_result === table) {
-            await second_roll.evaluate();
-            if (game.dice3d) {
-                // noinspection ES6MissingAwait
-                await game.dice3d.showForRoll(second_roll, game.user, true);
-            }
-            second_result = read_table(
+        if (BRSW2_CONST.SECOND_INJURY_TABLES.hasOwnProperty(table) && firstResult === table) {
+            await secondRoll.evaluate();
+            await rollDice(null, new BRSWRoll(), secondRoll);
+            secondResult = read_table(
                 BRSW2_CONST.SECOND_INJURY_TABLES[table],
-                parseInt(second_roll.result),
+                parseInt(secondRoll.result),
             );
         }
     }
-    let injury_effect = await createInjuryEffect(actor, reason, first_result, second_result);
+    let injuryEffect = await createInjuryEffect(actor, reason, firstResult, secondResult);
     let brCard = await create_common_card(
         token,
         {
@@ -203,10 +196,10 @@ export async function createInjuryCard(token_id, reason) {
                 title: game.i18n.localize("BRSW.InjuryCard"),
                 notes: token.name,
             },
-            first_roll: first_roll,
-            second_roll: second_roll,
-            first_location: game.i18n.localize(first_result),
-            second_location: game.i18n.localize(second_result),
+            firstRoll: firstRoll,
+            secondRoll: secondRoll,
+            firstLocation: game.i18n.localize(firstResult),
+            secondLocation: game.i18n.localize(secondResult),
         },
         "modules/betterrolls-swade2/templates/injury_card.hbs",
     );
@@ -215,7 +208,7 @@ export async function createInjuryCard(token_id, reason) {
     brCard.basicRoll = true;
     brCard.showPopout = false; //The injury result has no action, so we don't show the popout
     await brCard.render();
-    Hooks.call("BRSW-InjuryAEApplied", brCard, injury_effect, reason);
+    Hooks.call("BRSW-InjuryAEApplied", brCard, injuryEffect, reason);
     return brCard.message;
 }
 
