@@ -2,6 +2,8 @@
 
 # Version 5.35.0
 * Added a timeout when waiting for Dice So Nice rolls to complete. This gets around the issue where DSN is failing to respond on the roller's machine
+* Added Swedish translation (Daniel Nylander)
+* Updated Spanish translation (fserrador)
 
 # Version 5.34.1
 * Double Shot now correctly uses only 2 shots
