@@ -1504,11 +1504,10 @@ export async function roll_dmg(
 
     // Gang Up on Damage
     if (Utils.isMeleeAttack(item, brCard.skill) && actor?.system.stats?.gangUpDamage && targets[0]) {
-        const gangUp = calculateGangUp(brCard.token, targets[0]);
+        const attackerToken = Utils.toTokenDoc(brCard.token);
+        const gangUp = calculateGangUp(attackerToken, targets[0]);
         if (gangUp.bonus) {
-            damageRoll.brswroll.modifiers.push(
-                new DamageModifier(gangUp.name, gangUp.bonus)
-            );
+            damageRoll.brswroll.modifiers.push(new DamageModifier(gangUp.name, gangUp.bonus));
         }
     }
 
