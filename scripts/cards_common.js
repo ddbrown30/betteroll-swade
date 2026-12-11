@@ -873,7 +873,7 @@ async function get_reroll_options(brCard, extraData) {
  * @param {BRSWRoll} brswroll
  * @param {Roll} roll
  */
-export async function roll_dice(message, brswroll, roll) {
+export async function rollDice(message, brswroll, roll) {
     if (game.dice3d) {
         await show_3d_dice(message, brswroll, roll);
     } else {
@@ -902,7 +902,27 @@ async function show_3d_dice(message, brswroll, roll) {
             game.dice3d.showForRoll(modifier.dice, game.user, true, users);
         }
     }
-    await game.dice3d.showForRoll(roll, game.user, true, users);
+
+    //Calculate the most number of rolls on a single die
+    let mostRolls = 0;
+    for (const term of roll.dice) {
+        const results = term.results;
+        const owner = new Array(results.length);
+        for (let i = 0; i < term.number; i++) owner[i] = i;
+        let next = term.number;
+        const rollCounts = new Array(term.number).fill(1);
+        for (let i = 0; i < results.length; i++) {
+            if (!results[i].exploded) continue;
+            rollCounts[owner[i]]++;
+            owner[next++] = owner[i];
+        }
+        mostRolls = Math.max(mostRolls, ...rollCounts);
+    }
+
+    //We give the roll time to animate based on the total number of exploding dice. After that we stop waiting so the card can update
+    //A roll takes roughly 1.8s on good hardware and still only about 2.6s on 20x slowdown. We'll allow 2s per roll before we stop waiting
+    const diceAnimTimeout = mostRolls * 2000;
+    await Promise.race([game.dice3d.showForRoll(roll, game.user, true, users), new Promise((r) => setTimeout(r, diceAnimTimeout))]);
 }
 
 function set_wild_die_theme(wildDie) {
@@ -1017,7 +1037,7 @@ export async function roll_trait(brCard, traitDie, traitName, extraData) {
     const roll = new Roll(rollString);
     await roll.evaluate();
     await brCard.traitRoll.add_roll(roll, brCard.render_data.isShorting);
-    await roll_dice(brCard.message, brCard.traitRoll, roll);
+    await rollDice(brCard.message, brCard.traitRoll, roll);
 
     await brCard.render();
     await brCard.save();
@@ -1116,7 +1136,7 @@ async function add_modifier(brCard, modifier) {
         const newMod = new TraitModifier(name, modifier.value);
         await newMod.evaluate();
         if (newMod.dice) {
-            await roll_dice(brCard.message, brCard.traitRoll, newMod.dice);
+            await rollDice(brCard.message, brCard.traitRoll, newMod.dice);
         }
         brCard.traitRoll.modifiers.push(newMod);
         await brCard.traitRoll.recalculateTraitResults();
@@ -1521,10 +1541,13 @@ export async function withButtonSpinner(button, action) {
     }
     addSpinnerToButton(button);
     try {
+        //Timeout is intentionally quite high since the wait on dice3d has its own timeout
+        //This is really only here just so that we don't spin forever in the event of total failure
+        const SPINNER_TIMEOUT_MS = 30_000;
         await Promise.race([
             action(),
             new Promise((_, reject) =>
-                setTimeout(() => reject(new Error("Operation timed out after 10 seconds")), 10_000)
+                setTimeout(() => reject(new Error("Operation timed out")), SPINNER_TIMEOUT_MS)
             )
         ]);
     } catch (error) {
