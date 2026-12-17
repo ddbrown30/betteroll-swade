@@ -1,5 +1,10 @@
 # Changelog
 
+# Version 5.35.1
+* Removed actions menu display artifact when hidden
+* Fixed id bug with Active Effect actions
+* We now repopulate the actions when the trait changes
+
 # Version 5.35.0
 * Added a timeout when waiting for Dice So Nice rolls to complete. This gets around the issue where DSN is failing to respond on the roller's machine
 * Fixed gang up bonus damage
