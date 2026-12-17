@@ -889,7 +889,12 @@ export async function rollDice(message, brswroll, roll) {
  */
 async function show_3d_dice(message, brswroll, roll) {
     if (brswroll.wild_die) {
-        set_wild_die_theme(roll.dice[roll.dice.length - 1]);
+        const wildDie = roll.dice[roll.dice.length - 1];
+        // Mark the wild die so other 3D dice modules (e.g. Polyhedron) can identify it
+        if (wildDie && !wildDie.options?.flavor) {
+            foundry.utils.setProperty(wildDie, "options.flavor", game.i18n.localize("SWADE.WildDie"));
+        }
+        set_wild_die_theme(wildDie);
     }
     let users = null;
     if (message?.whisper.length > 0) {
