@@ -356,7 +356,7 @@ export class BrCommonCard {
      * @param {object} stored_selections An object with action ids as properties
      *   and a boolean meaning if they need to set on or off
      */
-    populateActions(stored_selections) {
+    populateActions(stored_selections = {}) {
         this.actionSections = {};
         this.populateWorldActions();
 
@@ -530,6 +530,7 @@ export class BrCommonCard {
     populateActiveEffectActionsFromArray(effectArray, type = "skillMod") {
         const effectActions = [];
         const otherActions = [];
+        const usedIds = new Set();
         for (const effect of effectArray) {
             const matchingAction = this.getActionByName(effect.label, true);
             if (matchingAction) {
@@ -538,7 +539,14 @@ export class BrCommonCard {
                 continue;
             }
 
-            const code = { name: effect.label, id: broofa() };
+            // Stable across repopulates so selections can be restored by id.
+            // Sanitized because ids get embedded in quoted macro strings and HTML attributes.
+            const baseId = `ae_${type}_${effect.effectID ?? ""}_${effect.label}`.replace(/[^\p{L}\p{N}_-]+/gu, "_");
+            let id = baseId;
+            for (let n = 1; usedIds.has(id); n++) id = `${baseId}_${n}`; //Append number to deal with duplicates
+            usedIds.add(id);
+
+            const code = { name: effect.label, id };
             code[type] = effect.value;
             const brAction = new BRAction(effect.label, code);
             brAction.selected = !effect.ignore;
@@ -609,6 +617,20 @@ export class BrCommonCard {
         }
 
         this.addActionArrayToGroup("power", "BRSW.NoPP", actionArray, false);
+    }
+
+    /**
+    * Builds the stored_selections object from the current state of the card's actions
+    * @returns {Object<string, boolean>}
+    */
+    getStoredSelections() {
+        const selections = {};
+        Utils.forEachActionGroup(this, (group) => {
+            for (const action of group.actions) {
+                selections[action.code.id] = !!action.selected;
+            }
+        });
+        return selections;
     }
 
     createSectionAndGroup(sectionName, groupName, groupSingle) {
@@ -698,12 +720,15 @@ export class BrCommonCard {
         const action = this.getSelectedActions().find((a) => a.code.skillOverride);
         if (!this.actor || !action) {
             this.setTrait(this.render_data.trait);
+            this.populateActions(this.getStoredSelections());
             return;
         }
 
         const trait = Utils.traitFromString(this.actor, action.code.skillOverride);
         this.render_data.trait = trait;
         this.setTrait(trait);
+
+        this.populateActions(this.getStoredSelections());
     }
 
     /**
