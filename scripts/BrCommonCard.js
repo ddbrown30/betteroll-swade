@@ -358,6 +358,11 @@ export class BrCommonCard {
      */
     populateActions(stored_selections = {}) {
         this.actionSections = {};
+        this.extra_text = "";
+        this.resist_buttons = [];
+
+        if (!this.actor) return;
+
         this.populateWorldActions();
 
         if (this.item) {
@@ -405,7 +410,7 @@ export class BrCommonCard {
                 this.extra_text += globalAction.extra_text;
             }
 
-            const newAction = new BRAction(name, globalAction);
+            const newAction = new BRAction(name, foundry.utils.deepClone(globalAction));
             newAction.isGlobalAction = true;
             if (globalAction.hasOwnProperty("defaultChecked")) {
                 if (globalAction.defaultChecked === "on") {
