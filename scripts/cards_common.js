@@ -891,7 +891,7 @@ async function show_3d_dice(message, brswroll, roll) {
     if (brswroll.wild_die) {
         const wildDie = roll.dice[roll.dice.length - 1];
         // Mark the wild die so other 3D dice modules (e.g. Polyhedron) can identify it
-        if (wildDie && !wildDie.options?.flavor) {
+if (wildDie) {
             foundry.utils.setProperty(wildDie, "options.flavor", game.i18n.localize("SWADE.WildDie"));
         }
         set_wild_die_theme(wildDie);
@@ -1141,7 +1141,7 @@ async function add_modifier(brCard, modifier) {
         const newMod = new TraitModifier(name, modifier.value);
         await newMod.evaluate();
         if (newMod.dice) {
-            await rollDice(brCard.message, brCard.traitRoll, newMod.dice);
+            await rollDice(brCard.message, { ...brCard.traitRoll, wild_die: false }, newMod.dice);
         }
         brCard.traitRoll.modifiers.push(newMod);
         await brCard.traitRoll.recalculateTraitResults();
