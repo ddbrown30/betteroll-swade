@@ -1330,7 +1330,7 @@ export function process_common_actions(action, extraData, macros, actor) {
     if (action.hasOwnProperty("wildDieSides")) {
         const sides = Number(action.wildDieSides);
         if (Number.isInteger(sides) && (sides > 1 || sides === 0)) {
-            extraData.wildDieSides = action.wildDieSides;
+            extraData.wildDieSides = sides;
         } else {
             ui.notifications.error(`Invalid wildDieSides in action: ${action.name} - ${action.wildDieSides}`);
         }
