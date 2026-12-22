@@ -1328,7 +1328,8 @@ export function process_common_actions(action, extraData, macros, actor) {
     }
 
     if (action.hasOwnProperty("wildDieSides")) {
-        const sides = Number(action.wildDieSides);
+        const isValidInput = typeof action.wildDieSides === "number" || (typeof action.wildDieSides === "string" && action.wildDieSides.trim() !== "");
+        const sides = isValidInput ? Number(action.wildDieSides) : NaN;
         if (Number.isInteger(sides) && (sides > 1 || sides === 0)) {
             extraData.wildDieSides = sides;
         } else {
