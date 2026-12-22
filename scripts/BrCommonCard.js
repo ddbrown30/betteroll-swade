@@ -778,7 +778,7 @@ export class BrCommonCard {
                     "runDamageMacro",
                     "self_add_status",
                     "tnOverride",
-                    "wildDieFormula",
+                    "wildDieSides",
                 ]);
 
                 //Find the first action with a skill override that does not also have any of the properties above
@@ -810,7 +810,7 @@ export class BrCommonCard {
                 "skillMod",
                 "skillOverride",
                 "tnOverride",
-                "wildDieFormula",
+                "wildDieSides",
             ]);
 
             //Find the first action with a skill override that does not also have any of the properties above

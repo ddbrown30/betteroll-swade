@@ -206,7 +206,7 @@ export class WorldGlobalActions extends HandlebarsApplicationMixin(ApplicationV2
                 "skillMod",
                 "skillOverride",
                 "tnOverride",
-                "wildDieFormula",
+                "wildDieSides",
             ];
 
             for (const key in action) {
@@ -291,7 +291,7 @@ export class WorldGlobalActions extends HandlebarsApplicationMixin(ApplicationV2
                 const actionTitle = textInput.parentElement.querySelector("button>span");
                 actionTitle.textContent = game.i18n.localize("BRSW.NewAction");
 
-                textInput.querySelector("textarea").focus();
+                textInput.querySelector("code-mirror").focus();
 
                 //Scroll the view to the bottom in case we have a long list of actions
                 const scrollable = this.element.querySelector(".scrollable");

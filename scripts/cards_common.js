@@ -888,9 +888,6 @@ export async function rollDice(message, brswroll, roll) {
  * @param {Roll} roll
  */
 async function show_3d_dice(message, brswroll, roll) {
-    if (brswroll.wild_die) {
-        set_wild_die_theme(roll.dice[roll.dice.length - 1]);
-    }
     let users = null;
     if (message?.whisper.length > 0) {
         users = message.whisper;
@@ -923,48 +920,6 @@ async function show_3d_dice(message, brswroll, roll) {
     //A roll takes roughly 1.8s on good hardware and still only about 2.6s on 20x slowdown. We'll allow 2s per roll before we stop waiting
     const diceAnimTimeout = mostRolls * 2000;
     await Promise.race([game.dice3d.showForRoll(roll, game.user, true, users), new Promise((r) => setTimeout(r, diceAnimTimeout))]);
-}
-
-function set_wild_die_theme(wildDie) {
-    const dieSystem = game.user.getFlag("swade", "dsnWildDiePreset") || "none";
-    if (!dieSystem || dieSystem === "none") {
-        return;
-    }
-    const colorSet = game.user.getFlag("swade", "dsnWildDie") || "none";
-    if (colorSet === "customWildDie") {
-        // Build the custom appearance and set it
-        const customColors = game.user.getFlag("swade", "dsnCustomWildDieColors");
-        const customOptions = game.user.getFlag("swade", "dsnCustomWildDieOptions");
-        const customAppearance = {
-            colorset: "custom",
-            foreground: customColors?.labelColor,
-            background: customColors?.diceColor,
-            edge: customColors?.edgeColor,
-            outline: customColors?.outlineColor,
-            font: customOptions?.font,
-            material: customOptions?.material,
-            texture: customOptions?.texture,
-            system: dieSystem,
-        };
-        foundry.utils.setProperty(wildDie, "options.appearance", customAppearance);
-    } else {
-        // Set the preset
-        foundry.utils.setProperty(wildDie, "options.colorset", colorSet);
-        foundry.utils.setProperty(wildDie, "options.appearance.system", dieSystem);
-    }
-    // Get the dicePreset for the given die type
-    const dicePreset = game.dice3d?.DiceFactory.systems
-        .get(dieSystem)
-        ?.dice?.get("d" + wildDie.faces);
-    if (!dicePreset) {
-        return;
-    }
-    if (dicePreset?.modelFile && !dicePreset.modelLoaded) {
-        // Load the modelFile
-        dicePreset.loadModel(game.dice3d?.DiceFactory.loaderGLTF);
-    }
-    // Load the textures
-    dicePreset.loadTextures();
 }
 
 /**
@@ -1005,16 +960,11 @@ export async function roll_trait(brCard, traitDie, traitName, extraData) {
     let rollString = createRollString(traitDie, roll_options.rof, traitName);
 
     // Wild Die
-    let wild_die_formula = `+1d${traitDie["wild-die"].sides}x`;
-    if (extraData.hasOwnProperty("wildDieFormula")) {
-        wild_die_formula = extraData.wildDieFormula;
-        if (wild_die_formula.charAt(0) !== "+") {
-            wild_die_formula = `+${wild_die_formula}`;
-        }
-    }
+    const wildDieSides = extraData.wildDieSides ?? traitDie["wild-die"].sides;
+    const wildDieFormula = `+1dw${wildDieSides}[${game.i18n.localize("SWADE.WildDie")}]`;
 
-    if ((actor.isWildcard || extraData.add_wild_die) && wild_die_formula) {
-        rollString += wild_die_formula;
+    if ((actor.isWildcard || extraData.add_wild_die) && wildDieSides > 0) {
+        rollString += wildDieFormula;
         brCard.traitRoll.wild_die = true;
     } else {
         brCard.traitRoll.wild_die = false;
@@ -1374,9 +1324,16 @@ export function process_common_actions(action, extraData, macros, actor) {
     }
 
     if (action.hasOwnProperty("wildDieFormula")) {
-        extraData.wildDieFormula = action.wildDieFormula;
-        if (extraData.wildDieFormula.charAt(0) !== "+") {
-            extraData.wildDieFormula = "+" + extraData.wildDieFormula;
+        ui.notifications.error(`wildDieFormula is no longer supported. Use wildDieSides instead. Action: ${action.name}`);
+    }
+
+    if (action.hasOwnProperty("wildDieSides")) {
+        const isValidInput = typeof action.wildDieSides === "number" || (typeof action.wildDieSides === "string" && action.wildDieSides.trim() !== "");
+        const sides = isValidInput ? Number(action.wildDieSides) : NaN;
+        if (Number.isInteger(sides) && (sides > 1 || sides === 0)) {
+            extraData.wildDieSides = sides;
+        } else {
+            ui.notifications.error(`Invalid wildDieSides in action: ${action.name} - ${action.wildDieSides}`);
         }
     }
 
