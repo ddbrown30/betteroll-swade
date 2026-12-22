@@ -54,7 +54,7 @@ If this action is checked it will add a penalty of 4 to the skill roll and a bon
 * `runSkillMacro`: This key will run a macro named like its value after skill roll.
 * `runDamageMacro`: This key will run a macro named like its value after damage roll.
 * `raiseDamageFormula`: A string, specify here the formula used to add damage in the event of a raise. The default formula is "+1d6x", so any substitution should be done in a similar way, i.e. "+1d10x" to add a normal exploding d10.
-* `wildDieFormula`: Another string dice formula, this time used for the Wild Die. Remember to specify the exploding. You can use an empty string for no wild die.
+* `wildDieSides`: Sets the number of sides to use for the wild die. Use 0 for no wild die even if it would normally have one.
 * `rerollSkillMod`: A number used as a modifier for skill reroll
 * `rerollDamageMod`: A number used as a modifier for damage reroll
 * `resourcesUsed`: A number that makes the action use that number of shots

@@ -102,14 +102,13 @@ class SingleRoll {
                 newDie.rawTotal = term.total;
                 newDie.modifiers = modifiers;
                 newDie.label = term.flavor ?? newDie.label;
+                if (term.constructor.name === "WildDie") {
+                    newDie.wild_die = true;
+                    newDie.label = game.i18n.localize("SWADE.WildDie");
+                }
                 this.dice.push(newDie);
             }
         });
-        if (wild_die) {
-            this.dice[this.dice.length - 1].label =
-                game.i18n.localize("SWADE.WildDie");
-            this.dice[this.dice.length - 1].wild_die = wild_die;
-        }
     }
 
     async calculateTraitResults(tn, hasWildDie, isShorting) {

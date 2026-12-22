@@ -206,7 +206,7 @@ export class WorldGlobalActions extends HandlebarsApplicationMixin(ApplicationV2
                 "skillMod",
                 "skillOverride",
                 "tnOverride",
-                "wildDieFormula",
+                "wildDieSides",
             ];
 
             for (const key in action) {
