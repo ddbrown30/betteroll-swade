@@ -357,6 +357,10 @@ export class BrCommonCard {
      *   and a boolean meaning if they need to set on or off
      */
     populateActions(stored_selections = {}) {
+        // The resist modifier is added to the card from outside (see roll_resist in item_card.js)
+        // and can't be rebuilt from the actor or item, so keep it across repopulates
+        const resistGroup = this.actionSections?.none?.actionGroups?.resist_button;
+
         this.actionSections = {};
         this.extra_text = "";
         this.resist_buttons = [];
@@ -364,6 +368,10 @@ export class BrCommonCard {
         if (!this.actor) return;
 
         this.populateWorldActions();
+
+        if (resistGroup) {
+            this.actionSections["none"].actionGroups.resist_button = resistGroup;
+        }
 
         if (this.item) {
             this.populateItemActions();
