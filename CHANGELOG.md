@@ -1,5 +1,8 @@
 # Changelog
 
+# Version 5.36.1
+* Fixed a bug with AP Mod display
+
 # Version 5.36.0
 * The wild die is now created using w (e.g. 1dw6) to better support other modules
 * Replaced wildDieFormula with wildDieSides. wildDieFormula never worked as a full formula anyway
