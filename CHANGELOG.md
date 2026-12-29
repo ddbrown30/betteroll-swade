@@ -2,6 +2,7 @@
 
 # Version 5.36.1
 * Fixed a bug with AP Mod display
+* Fixed resist rolls modifiers (Gorka-de-Ituroitz)
 
 # Version 5.36.0
 * The wild die is now created using w (e.g. 1dw6) to better support other modules
