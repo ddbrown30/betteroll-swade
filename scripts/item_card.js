@@ -1548,17 +1548,15 @@ function get_global_modifiers(
     if (expendBenny && actor.system.stats.globalMods.bennyDamage.length) {
         for (const modifier of actor.system.stats.globalMods.bennyDamage) {
             damageRoll.brswroll.modifiers.push(
-                new DamageModifier(modifier.label, modifier.value),
+                new DamageModifier(modifier.label, modifier.value)
             );
         }
     }
+
     for (const modifier of actor.system.stats.globalMods.ap) {
         damageFormulas.ap += modifier.value;
         damageRoll.brswroll.modifiers.push(
-            new DamageModifier(
-                `${game.i18n.localize("BRSW.APModifier")}: ${modifier.label}`,
-                0,
-            ),
+            new DamageModifier(`${game.i18n.localize("BRSW.APModifier")}: ${modifier.label}`, modifier.value),
         );
     }
 }
